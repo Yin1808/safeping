@@ -33,24 +33,36 @@ export default function Home() {
   }, [refresh]);
 
   async function handleCheckIn(pin) {
-    setBusy(true);
-    setError("");
-    setNotice("");
+  setBusy(true);
+  setError("");
+  setNotice("");
 
-    try {
-      const data = await checkIn(pin);
-      setLastCheckIn(data.lastCheckIn || data.time || new Date().toISOString());
-      setNotice("Check-in thành công. Người thân đã có thể thấy trạng thái mới.");
-    } catch (requestError) {
-      setError(
-        requestError.message === "Wrong PIN"
-          ? "PIN không đúng."
-          : requestError.message
-      );
-    } finally {
-      setBusy(false);
-    }
+  try {
+    const data = await checkIn(pin);
+
+    setLastCheckIn(
+      data.lastCheckIn ||
+      data.time ||
+      new Date().toISOString()
+    );
+
+    setNotice(
+      "Check-in thành công. Người thân đã có thể thấy trạng thái mới."
+    );
+
+    return true;
+  } catch (requestError) {
+    setError(
+      requestError.message === "Wrong PIN"
+        ? "PIN không đúng."
+        : requestError.message
+    );
+
+    return false;
+  } finally {
+    setBusy(false);
   }
+}
 
   return (
     <main className="min-h-screen px-4 py-8 sm:py-12">
