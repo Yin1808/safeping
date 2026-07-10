@@ -38,9 +38,9 @@ function randomBytes(length = 32) {
 }
 
 export function isBiometricSupported() {
-  return (
+  return Boolean(
     window.isSecureContext &&
-    typeof window.PublicKeyCredential !== "undefined" &&
+    window.PublicKeyCredential &&
     navigator.credentials
   );
 }
@@ -51,10 +51,21 @@ export async function hasPlatformAuthenticator() {
   }
 
   try {
+    if (
+      typeof PublicKeyCredential
+        .isUserVerifyingPlatformAuthenticatorAvailable !== "function"
+    ) {
+      return true;
+    }
+
     return await PublicKeyCredential
       .isUserVerifyingPlatformAuthenticatorAvailable();
-  } catch {
-    return false;
+  } catch (error) {
+    console.warn("Biometric capability check failed:", error);
+
+    // Một số trình duyệt Android báo lỗi ở bước capability check
+    // dù navigator.credentials.create vẫn hoạt động.
+    return true;
   }
 }
 
